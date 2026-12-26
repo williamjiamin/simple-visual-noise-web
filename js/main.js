@@ -64,7 +64,10 @@ function buildMoodPicker () {
       setBackdrop(m);
       $$('.mood-pill').forEach(p => p.classList.toggle('is-active', p.dataset.slug === m.slug));
       if (state.composerOn && state.composer) {
-        state.composer.start(modeToPattern[m.mode] ?? Patterns.focusFlow);
+        const pattern = modeToPattern[m.mode] ?? Patterns.focusFlow;
+        state.composer.start(pattern);
+        const composerBtn = $('#composer-btn');
+        if (composerBtn) composerBtn.textContent = pattern.displayName + ' · live';
       }
     });
     if (m.slug === state.mood.slug) btn.classList.add('is-active');
@@ -135,7 +138,9 @@ async function togglePlayback () {
       engine.stop();
       state.composer?.stop();
       state.composerOn = false;
-      $('#composer-btn')?.classList.remove('is-active');
+      const composerBtn = $('#composer-btn');
+      composerBtn?.classList.remove('is-active');
+      if (composerBtn) composerBtn.textContent = 'Generative';
       state.playing = false;
       btn.textContent = 'Play';
       btn.classList.remove('is-playing');
