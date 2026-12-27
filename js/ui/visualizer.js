@@ -11,7 +11,9 @@
 export class NoiseFieldVisualizer {
   constructor (canvas, engine, opts = {}) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d', { alpha: true });
+    this.ctx = typeof canvas?.getContext === 'function'
+      ? canvas.getContext('2d', { alpha: true })
+      : null;
     this.engine = engine;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.opts = Object.assign({
@@ -22,17 +24,23 @@ export class NoiseFieldVisualizer {
     this.grains = [];
     this.mouse = { x: -1, y: -1, active: false };
     this.running = false;
-    this.lastT = 0;
+    this.lastT = null;
+    this._rafId = null;
+    this._loopGen = 0;
+
+    if (!this.ctx) return;
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
     canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
     canvas.addEventListener('pointerleave', () => { this.mouse.active = false; });
-    this.seedGrains();
   }
 
   seedGrains () {
-    const { width, height } = this.canvas;
+    if (!this.ctx) return;
+    // resize() scales the context, so grain positions use CSS pixels.
+    const width = this.canvas.width / this.dpr;
+    const height = this.canvas.height / this.dpr;
     this.grains = [];
     for (let i = 0; i < this.opts.grainCount; i++) {
       this.grains.push({
@@ -47,6 +55,7 @@ export class NoiseFieldVisualizer {
   }
 
   resize () {
+    if (!this.canvas || !this.ctx) return;
     const rect = this.canvas.getBoundingClientRect();
     this.canvas.width = Math.floor(rect.width * this.dpr);
     this.canvas.height = Math.floor(rect.height * this.dpr);
@@ -62,24 +71,41 @@ export class NoiseFieldVisualizer {
   }
 
   start () {
-    if (this.running) return;
+    if (this.running || !this.ctx) return;
     this.running = true;
+    this.lastT = null;
+    this._loopGen += 1;
+    const gen = this._loopGen;
     const loop = (t) => {
-      if (!this.running) return;
+      // A late callback must not clear the handle of a newer loop.
+      if (!this.running || gen !== this._loopGen) return;
+      this._rafId = null;
       this.frame(t);
-      requestAnimationFrame(loop);
+      if (!this.running || gen !== this._loopGen) return;
+      this._rafId = requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    this._rafId = requestAnimationFrame(loop);
   }
 
-  stop () { this.running = false; }
+  stop () {
+    this.running = false;
+    if (this._rafId !== null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+  }
 
   frame (t) {
+    if (!this.ctx || !this.canvas) return;
+    if (!Number.isFinite(t) || t < 0) return;
+    // Limit catch-up after a background tab resumes to 100 ms of motion.
+    const elapsed = t - (this.lastT ?? t);
+    const dt = Math.min(100, Math.max(0, elapsed)) / 16.7;
+    this.lastT = t;
+
     const ctx = this.ctx;
     const w = this.canvas.width / this.dpr;
     const h = this.canvas.height / this.dpr;
-    const dt = (t - this.lastT) / 16.7;
-    this.lastT = t;
 
     // Live audio intensity from analyser node
     let intensity = 0.4;
