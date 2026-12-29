@@ -15,7 +15,8 @@
   align-items: center;
   gap: 28px;
 }
-.site-nav .brand {
+.site-nav .brand,
+.site-footer .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -25,13 +26,15 @@
   color: var(--text-primary);
   letter-spacing: -0.01em;
 }
-.site-nav .brand img {
+.site-nav .brand img,
+.site-footer .brand img {
   width: 28px; height: 28px;
   border-radius: 7px;
 }
 .site-nav .nav-links {
   display: flex;
   gap: 22px;
+  align-items: center;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -40,8 +43,43 @@
   color: var(--text-secondary);
   font-size: 14px;
 }
+.site-nav .nav-links [aria-current],
 .site-nav .nav-links a:hover { color: var(--text-primary); }
 .site-nav .spacer { flex: 1; }
+#download { scroll-margin-top: 120px; }
+
+@media (max-width: 800px) {
+  .site-nav { padding: 10px 0 4px; }
+  .site-nav .container {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    width: calc(100% - 32px);
+    gap: 4px;
+  }
+  .site-nav .brand { min-height: 38px; gap: 7px; }
+  .site-nav .spacer { display: none; }
+  .site-nav .nav-links {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .site-nav .nav-links a { display: inline-flex; align-items: center; min-height: 40px; }
+  .site-nav .nav-links .btn-ghost {
+    padding: 6px 14px;
+    min-height: 38px;
+  }
+  .site-nav .nav-links li:has(.btn-ghost) { position: absolute; top: 0; right: 0; }
+  .site-nav .container:has(.btn-ghost) .brand { max-width: calc(100% - 104px); }
+  .site-nav + :is(.hero, .gallery-hero, .science-hero, .press-hero, .blog-hero, .post-hero) {
+    padding-top: 52px;
+  }
+}
+@media (max-width: 360px) {
+  .site-nav .brand { font-size: 16px; }
+  .site-nav .nav-links a { font-size: 13px; }
+}
 
 /* Hero */
 .hero {
@@ -85,7 +123,7 @@
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 40px;
   align-items: end;
 }
@@ -160,6 +198,7 @@
   min-width: 0;
 }
 .demo-panel select {
+  color-scheme: dark;
   padding: 8px 12px;
   background: var(--glass);
   border: 1px solid var(--chip-stroke);
@@ -179,6 +218,7 @@
 .demo-panel .transport-row {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
   margin-top: 6px;
 }
 #play-btn {
@@ -290,7 +330,8 @@ footer.site-footer .container {
 }
 footer.site-footer .footer-links {
   display: flex;
-  gap: 22px;
+  gap: 12px 22px;
+  flex-wrap: wrap;
   font-size: 13px;
 }
 footer.site-footer .footer-links a { color: var(--text-secondary); }

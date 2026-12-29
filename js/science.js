@@ -6,9 +6,27 @@
 // doesn't kill the others.
 
 import { SVNAudioEngine } from './audio/engine.js';
+import { Patterns, PatternList } from './audio/patterns.js';
+import { GenerativeComposer } from './audio/generative-composer.js';
+
+// Keep a second click from starting a half-initialized worklet.
+function bindPlayback (button, toggle) {
+  let busy = false;
+  button.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      await toggle();
+    } catch {
+      button.textContent = 'Audio unavailable · retry';
+    } finally {
+      busy = false;
+    }
+  });
+}
 
 // ---------- Widget 1: Spectral Tilt ----------
-async function setupTiltWidget () {
+function setupTiltWidget () {
   const root = document.getElementById('w-tilt');
   if (!root) return;
   const btn = root.querySelector('.w-play');
@@ -18,10 +36,11 @@ async function setupTiltWidget () {
 
   let engine = null, playing = false;
 
-  btn.addEventListener('click', async () => {
+  bindPlayback(btn, async () => {
     if (!engine) {
-      engine = new SVNAudioEngine();
-      await engine.init();
+      const audio = new SVNAudioEngine();
+      await audio.init();
+      engine = audio;
       engine.setNoiseColor('custom');
       engine.setNoiseTilt(parseFloat(tiltSlider.value));
       engine.setMasterGain(0.55);
@@ -51,7 +70,7 @@ async function setupTiltWidget () {
 // Two oscillators at slightly different frequencies → perceived beat at
 // the difference. Carrier slider sets the base; beat slider sets the
 // detune.
-async function setupBinauralWidget () {
+function setupBinauralWidget () {
   const root = document.getElementById('w-binaural');
   if (!root) return;
   const btn = root.querySelector('.w-play');
@@ -71,7 +90,7 @@ async function setupBinauralWidget () {
     return 'Gamma · peak cognition';
   }
 
-  btn.addEventListener('click', async () => {
+  bindPlayback(btn, async () => {
     if (!playing) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       masterGain = ctx.createGain();
@@ -94,7 +113,7 @@ async function setupBinauralWidget () {
       btn.textContent = 'Stop'; btn.classList.add('is-active');
     } else {
       oscL.stop(); oscR.stop(); ctx.close();
-      ctx = null;
+      ctx = oscL = oscR = masterGain = null;
       playing = false;
       btn.textContent = 'Play'; btn.classList.remove('is-active');
     }
@@ -115,7 +134,7 @@ async function setupBinauralWidget () {
 }
 
 // ---------- Widget 3: Generative composer demo ----------
-async function setupComposerWidget () {
+function setupComposerWidget () {
   const root = document.getElementById('w-composer');
   if (!root) return;
   const btn = root.querySelector('.w-play');
@@ -123,9 +142,6 @@ async function setupComposerWidget () {
   const intensity = root.querySelector('.w-intensity');
   const intensityOut = root.querySelector('.w-intensity-readout');
   const summaryOut = root.querySelector('.w-pattern-summary');
-
-  const { Patterns, PatternList } = await import('./audio/patterns.js');
-  const { GenerativeComposer } = await import('./audio/generative-composer.js');
 
   // Populate pattern picker
   for (const p of PatternList) {
@@ -153,10 +169,11 @@ async function setupComposerWidget () {
     composer?.setIntensity(v);
   });
 
-  btn.addEventListener('click', async () => {
+  bindPlayback(btn, async () => {
     if (!engine) {
-      engine = new SVNAudioEngine();
-      await engine.init();
+      const audio = new SVNAudioEngine();
+      await audio.init();
+      engine = audio;
       engine.setNoiseColor('pink');
       engine.setMasterGain(0.55);
       composer = new GenerativeComposer(engine);

@@ -22,11 +22,11 @@
     @media (min-width: 760px) {
       .widget { grid-template-columns: 1fr 1.4fr; align-items: center; }
     }
-    .widget-control { display: flex; flex-direction: column; gap: 14px; }
+    .widget-control { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
     .widget-control label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
     .widget-control .row { display: flex; gap: 10px; align-items: center; }
-    .widget-control input[type="range"] { flex: 1; accent-color: var(--accent); }
-    .widget-control select { background: var(--glass); border: 1px solid var(--chip-stroke); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text-primary); }
+    .widget-control input[type="range"] { min-width: 0; flex: 1; accent-color: var(--accent); }
+    .widget-control select { min-width: 0; color-scheme: dark; background: var(--glass); border: 1px solid var(--chip-stroke); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text-primary); }
     .widget-control .readout { font-family: var(--font-mono); font-size: 12px; min-width: 70px; text-align: right; color: var(--text-secondary); }
     .widget-control .badge { display:inline-block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.15em; padding: 4px 10px; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; align-self: flex-start; }
     .widget .w-play {
@@ -48,6 +48,11 @@
     }
     .widget-explain p { color: var(--text-secondary); font-size: 15px; line-height: 1.6; margin: 0 0 12px; }
     .widget-explain p:last-child { margin-bottom: 0; }
+    @media (max-width: 500px) {
+      .widget-control .row { flex-wrap: wrap; }
+      .widget-control .row :is(input, select) { order: 1; flex-basis: 100%; }
+      .widget-control .readout { margin-left: auto; }
+    }
   </style>
   <script type="module" src="./js/science.js"></script>
 </head>
@@ -58,7 +63,8 @@
       <a class="brand" href="./"><img src="./assets/icons/appicon-modern.png" alt="SVN" />Simple Visual Noise</a>
       <div class="spacer"></div>
       <ul class="nav-links">
-        <li><a href="./science.html" style="color: var(--text-primary);">Science</a></li>
+        <li><a href="./science.html" aria-current="page">Science</a></li>
+        <li><a href="./moods.html">Moods</a></li>
         <li><a href="./pricing.html">Pricing</a></li>
         <li><a href="./press.html">Press</a></li>
         <li><a href="./blog/">Journal</a></li>
@@ -118,13 +124,13 @@
         <div class="widget-control">
           <span class="badge">Demo 02 · Binaural</span>
           <div class="row">
-            <label>Carrier</label>
-            <input class="w-carrier" type="range" min="80" max="600" step="1" value="200" />
+            <label for="w-carrier">Carrier</label>
+            <input id="w-carrier" class="w-carrier" type="range" min="80" max="600" step="1" value="200" />
             <span class="readout w-carrier-readout">200 Hz</span>
           </div>
           <div class="row">
-            <label>Beat Δ</label>
-            <input class="w-beat" type="range" min="0.5" max="30" step="0.1" value="6" />
+            <label for="w-beat">Beat Δ</label>
+            <input id="w-beat" class="w-beat" type="range" min="0.5" max="30" step="0.1" value="6" />
             <span class="readout w-beat-readout">6.0 Hz</span>
           </div>
           <div class="row">
@@ -132,7 +138,7 @@
             <span class="readout w-band">Theta · drift / dream</span>
           </div>
           <button class="w-play" type="button">Play</button>
-          <p class="text-tertiary" style="font-size: 11.5px;">⚠ Use headphones — binaural beats require stereo separation.</p>
+          <p class="text-secondary" style="font-size: 13px;">Use headphones to hear a different tone in each ear.</p>
         </div>
         <div class="widget-explain">
           <h3>Binaural beats are a perception trick.</h3>
@@ -140,7 +146,7 @@
             Play one tone in the left ear, a slightly different tone in
             the right. Your brain hears a third tone — the beat between
             them. Research on entrainment is mixed; we ship it as a
-            *cue layer*, not a treatment. A 6 Hz beat won't put you to sleep,
+            <em>cue layer</em>, not a treatment. A 6 Hz beat won't put you to sleep,
             but it pairs nicely with a sleep-mode soundscape.
           </p>
           <p>
@@ -155,13 +161,13 @@
         <div class="widget-control">
           <span class="badge">Demo 03 · Generative composer</span>
           <div class="row">
-            <label>Pattern</label>
-            <select class="w-pattern"></select>
+            <label for="w-pattern">Pattern</label>
+            <select id="w-pattern" class="w-pattern"></select>
           </div>
           <p class="w-pattern-summary text-secondary" style="font-size:12.5px; margin:0;"></p>
           <div class="row">
-            <label>Intensity</label>
-            <input class="w-intensity" type="range" min="0" max="1" step="0.01" value="0.85" />
+            <label for="w-intensity">Intensity</label>
+            <input id="w-intensity" class="w-intensity" type="range" min="0" max="1" step="0.01" value="0.85" />
             <span class="readout w-intensity-readout">85%</span>
           </div>
           <button class="w-play" type="button">Play</button>
@@ -196,6 +202,9 @@
         <a href="./pricing.html">Pricing</a>
         <a href="./press.html">Press</a>
         <a href="./blog/">Journal</a>
+        <a href="./legal/privacy-policy.html">Privacy</a>
+        <a href="./legal/support.html">Support</a>
+        <a href="https://rippaxlabs.com/products/">RippaX Labs products</a>
       </div>
     </div>
   </footer>

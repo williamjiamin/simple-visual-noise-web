@@ -48,7 +48,6 @@ html, body {
 
 body {
   min-height: 100vh;
-  overflow-x: hidden;
 }
 
 img { max-width: 100%; height: auto; display: block; }
@@ -178,5 +177,6 @@ h2.section-title {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .btn-primary:hover { transform: none; }
 }

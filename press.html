@@ -40,7 +40,12 @@
       font-size: 14px;
     }
     .meta-grid dt { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
-    .meta-grid dd { margin: 0; color: var(--text-primary); }
+    .meta-grid dd { margin: 0; overflow-wrap: anywhere; color: var(--text-primary); }
+    @media (max-width: 560px) {
+      .meta-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .meta-grid dd + dt { margin-top: 10px; }
+      .boilerplate, .quote { padding: 20px; }
+    }
   </style>
 </head>
 <body>
@@ -51,8 +56,9 @@
       <div class="spacer"></div>
       <ul class="nav-links">
         <li><a href="./science.html">Science</a></li>
+        <li><a href="./moods.html">Moods</a></li>
         <li><a href="./pricing.html">Pricing</a></li>
-        <li><a href="./press.html" style="color: var(--text-primary);">Press</a></li>
+        <li><a href="./press.html" aria-current="page">Press</a></li>
         <li><a href="./blog/">Journal</a></li>
         <li><a class="btn-ghost" href="./#download">Download</a></li>
       </ul>
@@ -169,7 +175,7 @@
           <dt>Press</dt><dd><a href="mailto:press@simplevisualnoise.app">press@simplevisualnoise.app</a></dd>
           <dt>Support</dt><dd><a href="mailto:support@simplevisualnoise.app">support@simplevisualnoise.app</a></dd>
           <dt>App Store</dt><dd><a href="https://apps.apple.com/us/app/simple-visual-noise/id6760573900">Simple Visual Noise on the App Store</a></dd>
-          <dt>Twitter / X</dt><dd><a href="#">@svnapp</a></dd>
+          <dt>Studio</dt><dd><a href="https://rippaxlabs.com/products/">RippaX Labs products</a></dd>
         </dl>
       </div>
     </div>
@@ -185,6 +191,9 @@
         <a href="./pricing.html">Pricing</a>
         <a href="./press.html">Press</a>
         <a href="./blog/">Journal</a>
+        <a href="./legal/privacy-policy.html">Privacy</a>
+        <a href="./legal/support.html">Support</a>
+        <a href="https://rippaxlabs.com/products/">RippaX Labs products</a>
       </div>
     </div>
   </footer>
