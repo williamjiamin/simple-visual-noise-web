@@ -47,6 +47,7 @@ async function play (card, mood) {
     return;
   }
   status.textContent = '';
+  engine.setCat(mood.purr);
   engine.setNoiseColor(mood.color);
   engine.setNoiseTilt(mood.tilt);
   engine.setNoiseGain(mood.gain);
@@ -63,11 +64,11 @@ for (const mood of moods) {
   card.setAttribute('aria-pressed', 'false');
   card.setAttribute('aria-label', mood.label + ' noise preview');
   card.innerHTML = `
-    <img src="./assets/moods/${mood.slug}.png" alt="${mood.label}" loading="lazy" />
+    <img src="./assets/moods/${mood.image || mood.slug}.png" alt="${mood.label}" loading="lazy" />
     <span class="mood-action">Play</span>
     <span class="mood-card-body">
       <span class="mood-card-label">${mood.label}</span>
-      <span class="mood-card-mono">${mood.color.toUpperCase()} · α=${mood.tilt.toFixed(2)}</span>
+      <span class="mood-card-mono">${mood.purr ? 'Purr · soft breathing' : mood.color.toUpperCase() + ' · α=' + mood.tilt.toFixed(2)}</span>
     </span>
   `;
 

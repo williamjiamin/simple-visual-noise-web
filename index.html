@@ -52,8 +52,8 @@
           <p class="lede">
             A procedural sound studio in your pocket. White, pink, brown
             and custom-tilt noise. A composer that evolves over hours
-            without repeating. Ten hand-photographed moods, zero cloud
-            inference.
+            without repeating. Try Sleeping Cat for soft breaths and a purr
+            that responds to touch.
           </p>
           <div class="hero-actions" id="download">
             <a class="btn-primary" href="https://apps.apple.com/us/app/simple-visual-noise/id6760573900">
@@ -67,13 +67,28 @@
           <div class="mood-picker" id="mood-picker" aria-label="Mood preview"></div>
         </div>
 
-        <aside class="glass-card demo-panel" aria-label="In-browser demo">
+        <aside class="glass-card demo-panel" id="player" aria-label="In-browser demo">
           <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
             <span class="eyebrow">Live in your browser</span>
             <span class="glass-chip">WebAudio · no install</span>
           </header>
 
-          <div class="demo-row">
+          <div id="cat-controls" hidden>
+            <button class="btn-ghost" id="stroke" type="button">Stroke to purr</button>
+            <div class="demo-row">
+              <label class="demo-label" for="cat">Cat</label>
+              <select id="cat"></select>
+            </div>
+            <div class="demo-row">
+              <label class="demo-label" for="room">Room</label>
+              <select id="room">
+                <option value="quiet">Purr alone</option>
+                <option value="rain">With rain</option>
+                <option value="fire">By the fire</option>
+              </select>
+            </div>
+          </div>
+          <div class="demo-row noise-only">
             <label class="demo-label" for="color-select">Color</label>
             <select id="color-select">
               <option value="pink" selected>Pink</option>
@@ -83,7 +98,7 @@
             </select>
           </div>
 
-          <div class="demo-row">
+          <div class="demo-row noise-only">
             <label class="demo-label" for="tilt-slider">Tilt α</label>
             <input id="tilt-slider" type="range" min="-2" max="2" step="0.01" value="1" />
             <span class="readout" id="tilt-readout">1.00</span>
@@ -95,13 +110,27 @@
             <span class="readout" id="gain-readout">70%</span>
           </div>
 
+          <div class="demo-row">
+            <label class="demo-label" for="sleep">Sleep timer</label>
+            <select id="sleep">
+              <option value="0">Off</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+            </select>
+          </div>
           <div class="transport-row">
             <button id="play-btn" type="button">Play</button>
             <button id="composer-btn" class="btn-ghost" type="button">Generative</button>
           </div>
 
           <div id="demo-status" role="status"></div>
-          <p class="text-secondary" style="font-size:12px; margin-top:16px; line-height:1.5;">
+          <p id="cat-hint" class="text-secondary" hidden>
+            Swipe across the picture or tap the blanket to bring out the purr.
+            Let go and it settles. <a href="./blog/how-a-cat-purrs.html">How a cat purrs</a>
+          </p>
+          <p class="text-secondary noise-only" style="font-size:12px; margin-top:16px; line-height:1.5;">
             Choose a mood and press <strong>Play</strong> to hear its noise mix.
             Adjust the tilt to make your own mix, or use <strong>Generative</strong>
             to let it change over time.

@@ -8,6 +8,7 @@
 import { SVNAudioEngine } from './audio/engine.js';
 import { GenerativeComposer } from './audio/generative-composer.js';
 import { PatternList } from './audio/patterns.js';
+import { cats } from './audio/purr.js';
 import { moods } from './moods.js';
 import { NoiseFieldVisualizer } from './ui/visualizer.js';
 
@@ -24,6 +25,9 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
 document.addEventListener('DOMContentLoaded', () => {
+  for (const cat of cats) $('#cat').add(new Option(cat.name, $('#cat').length));
+  const slug = new URLSearchParams(location.search).get('mood');
+  state.mood = moods.find(mood => mood.slug === 'mood-' + slug) || state.mood;
   buildMoodPicker();
   selectMood(state.mood);
   setupVisualizer();
@@ -53,6 +57,9 @@ function buildMoodPicker () {
 
 function selectMood (mood) {
   state.mood = mood;
+  $('#player .eyebrow').textContent = mood.purr ? 'Sleeping Cat' : 'Live in your browser';
+  $('#player').toggleAttribute('data-cat', !!mood.purr);
+  $('#cat-controls').hidden = $('#cat-hint').hidden = !mood.purr;
   for (const pill of $$('.mood-pill')) {
     const selected = pill.dataset.slug === mood.slug;
     pill.classList.toggle('is-active', selected);
@@ -62,11 +69,14 @@ function selectMood (mood) {
   $('#tilt-slider').value = mood.tilt;
   $('#tilt-readout').textContent = mood.tilt.toFixed(2);
   if (state.engine) applyRecipe(state.engine);
-  if (state.visualizer) state.visualizer.opts.tone = mood.tone;
+  if (state.visualizer) {
+    state.visualizer.opts.tone = mood.tone;
+    state.visualizer.opts.flow = mood.purr ? 0.24 : 0.65;
+  }
 
   const el = $('#hero-backdrop');
   if (!el) return;
-  el.style.backgroundImage = `url(./assets/moods/${mood.slug}.png)`;
+  el.style.backgroundImage = `url(./assets/moods/${mood.image || mood.slug}.png)`;
   document.documentElement.style.setProperty('--accent', mood.tone);
 }
 
@@ -74,7 +84,7 @@ function setupVisualizer () {
   const canvas = $('#noise-canvas');
   if (!canvas) return;
   state.visualizer = new NoiseFieldVisualizer(canvas, /* engine pre-init */ null, {
-    tone: state.mood.tone
+    tone: state.mood.tone, flow: state.mood.purr ? 0.24 : 0.65
   });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   function syncMotion () {
@@ -102,6 +112,28 @@ function bindControls () {
       }
     });
   }
+  for (const el of [$('#cat'), $('#room')]) {
+    el.addEventListener('change', () => { if (state.engine) applyRecipe(state.engine); });
+  }
+  $('#sleep').addEventListener('change', scheduleSleep);
+  $('#stroke').addEventListener('click', () => {
+    if (!state.playing && !busy) $('#play-btn').click();
+    if (state.playing) state.engine.stroke();
+    else pendingStroke = true;
+  });
+  let last = 0;
+  $('.hero').addEventListener('pointermove', event => {
+    if (!state.mood.purr || !state.playing || !event.isPrimary ||
+        (event.pointerType === 'mouse' && !(event.buttons & 1)) ||
+        event.target.closest('input, select, a, button:not(#stroke)') ||
+        event.timeStamp - last < 85) return;
+    last = event.timeStamp;
+    state.engine.stroke();
+    state.visualizer?.onPointerMove(event);
+  });
+  for (const ev of ['pointerup', 'pointercancel']) {
+    window.addEventListener(ev, () => { if (state.visualizer) state.visualizer.mouse.active = false; });
+  }
   $('#color-select')?.addEventListener('change', (e) => {
     state.engine?.setNoiseColor(e.target.value);
   });
@@ -119,7 +151,18 @@ function bindControls () {
   });
 }
 
+let pendingStroke = false;
+
+function scheduleSleep () {
+  if (state.playing) state.engine.setSleep(Number($('#sleep').value) * 60, () => {
+    if (state.playing) togglePlayback();
+    $('#sleep').value = '0';
+    $('#demo-status').textContent = 'Sleep timer finished.';
+  });
+}
+
 function applyRecipe (engine) {
+  engine.setCat(state.mood.purr, Number($('#cat').value), $('#room').value);
   engine.setNoiseColor($('#color-select').value);
   engine.setNoiseTilt(Number($('#tilt-slider').value));
   engine.setNoiseGain(state.mood.gain);
@@ -155,6 +198,9 @@ async function togglePlayback () {
   } else {
     engine.start();
     state.playing = true;
+    if (pendingStroke && state.mood.purr) engine.stroke();
+    pendingStroke = false;
+    scheduleSleep();
     btn.textContent = 'Pause';
     btn.classList.add('is-playing');
   }

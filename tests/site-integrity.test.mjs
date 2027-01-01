@@ -7,7 +7,7 @@ import test from 'node:test';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const base = new URL('https://williamjiamin.github.io/simple-visual-noise-web/');
-const external = new Set(['rippaxlabs.com', 'apps.apple.com', 'www.apple.com', 'reportaproblem.apple.com', 'policies.google.com']);
+const external = new Set(['doi.org', 'creativecommons.org', 'rippaxlabs.com', 'apps.apple.com', 'www.apple.com', 'reportaproblem.apple.com', 'policies.google.com']);
 const retired = /\b(?:pay\.rippaxlabs\.com|freequicknews\.com|learn-language-free\.com)\b/i;
 
 function list(dir = '') {
@@ -91,7 +91,7 @@ test('public pages and assets avoid retired domains and unrelated exam branding'
     assert.doesNotMatch(source, retired, file);
     assert.doesNotMatch(source, /\bJLPT\b/i, file);
     for (const [, url] of source.matchAll(/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/gi)) {
-      if (file === 'js/main.js' && url === './assets/moods/${mood.slug}.png') continue; // checked below
+      if (file === 'js/main.js' && url === './assets/moods/${mood.image || mood.slug}.png') continue; // checked below
       resolve(file, url);
     }
   }
@@ -131,7 +131,7 @@ test('the demo, gallery, science, press and journal link to privacy, support and
   }
 });
 
-test('all ten shared presets have playable parameters and a matching image', async () => {
+test('all eleven shared presets have playable parameters and a matching image', async () => {
   const { moods } = await import('../js/moods.js');
   const { PatternList } = await import('../js/audio/patterns.js');
   const image = elements('js/gallery.js').find(tag => /^<img\b/i.test(tag));
@@ -139,14 +139,15 @@ test('all ten shared presets have playable parameters and a matching image', asy
   const template = attributes(image);
   assert.equal(template.alt, '${mood.label}');
   assert.ok(read('js/main.js').includes('url(' + template.src + ')'), 'homepage and gallery image templates differ');
-  assert.equal(moods.length, 10);
-  assert.equal(new Set(moods.map(mood => mood.slug)).size, 10);
+  assert.equal(moods.length, 11);
+  assert.equal(new Set(moods.map(mood => mood.slug)).size, 11);
   for (const mood of moods) {
     assert.ok(mood.label.trim() && PatternList.some(pattern => pattern.mode === mood.mode), mood.slug);
     assert.ok(['pink', 'white', 'brown', 'custom'].includes(mood.color), mood.slug);
     assert.ok(mood.tilt >= -2 && mood.tilt <= 2 && mood.gain > 0 && mood.gain <= 1, mood.slug);
-    const src = template.src.replace('${mood.slug}', mood.slug);
-    assert.equal(src, './assets/moods/' + mood.slug + '.png');
+    const src = template.src.replace('${mood.image || mood.slug}', mood.image || mood.slug);
+    const expected = mood.slug === 'mood-sleeping-cat' ? 'mood-cabin-fireplace' : mood.slug;
+    assert.equal(src, './assets/moods/' + expected + '.png');
     resolve('moods.html', src);
   }
 });

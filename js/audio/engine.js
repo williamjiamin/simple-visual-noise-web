@@ -45,7 +45,8 @@ export class SVNAudioEngine {
     this.analyser.fftSize = 2048;
     this.analyser.smoothingTimeConstant = 0.8;
 
-    this.master.connect(this.analyser).connect(this.ctx.destination);
+    this.sleepGain = this.ctx.createGain();
+    this.master.connect(this.sleepGain).connect(this.analyser).connect(this.ctx.destination);
 
     this.noiseNode = new AudioWorkletNode(this.ctx, 'svn-noise', {
       numberOfInputs: 0,
@@ -66,6 +67,26 @@ export class SVNAudioEngine {
     this.running = false;
   }
   isRunning () { return this.running; }
+
+  setCat (enabled, cat = 0, mix = 'quiet') {
+    this.noiseNode?.port.postMessage({ type: 'purr', enabled, cat, mix });
+  }
+
+  stroke () { this.noiseNode?.port.postMessage({ type: 'stroke' }); }
+
+  // A background tab can delay timers. Schedule the fade in the audio graph,
+  // separately from user volume and composer automation.
+  setSleep (seconds, onEnd) {
+    clearTimeout(this.sleepTimeout);
+    const now = this.ctx.currentTime;
+    const gain = this.sleepGain.gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(1, now, 0.02);
+    if (!(seconds > 0)) return;
+    gain.setValueAtTime(1, now + seconds - Math.min(30, seconds / 2));
+    gain.linearRampToValueAtTime(0, now + seconds);
+    this.sleepTimeout = setTimeout(onEnd, seconds * 1000);
+  }
 
   // Master
   setMasterGain (v) {
@@ -136,6 +157,7 @@ export class SVNAudioEngine {
   }
 
   stop () {
+    clearTimeout(this.sleepTimeout);
     for (const layer of this.layers.values()) {
       try { layer.source?.stop(); } catch (_) {}
       layer.source = null;

@@ -16,6 +16,8 @@
 //   - Stable sample-rate processing
 //   - Future-proofed; Safari, Firefox, Chrome all support it.
 
+import { Purr, cats } from './purr.js';
+
 class NoiseProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors () {
     return [
@@ -31,6 +33,11 @@ class NoiseProcessor extends AudioWorkletProcessor {
   constructor () {
     super();
     this.color = 'pink';
+    this.cat = new Purr(sampleRate);
+    this.purring = false;
+    this.mix = 'quiet';
+    this.purrGain = this.rain = this.fire = this.crackle = 0;
+    this.mixStep = 35 / sampleRate;
     // Paul Kellet pink filter state
     this.b0 = 0; this.b1 = 0; this.b2 = 0; this.b3 = 0;
     this.b4 = 0; this.b5 = 0; this.b6 = 0;
@@ -43,6 +50,12 @@ class NoiseProcessor extends AudioWorkletProcessor {
       const msg = e.data;
       if (msg && msg.type === 'setColor') {
         this.color = msg.value;
+      } else if (msg?.type === 'purr') {
+        this.purring = !!msg.enabled;
+        this.cat.cat = Number.isInteger(msg.cat) && cats[msg.cat] ? msg.cat : 0;
+        this.mix = this.purring ? msg.mix : 'quiet';
+      } else if (msg?.type === 'stroke' && this.purring) {
+        this.cat.stroke();
       }
     };
   }
@@ -93,7 +106,7 @@ class NoiseProcessor extends AudioWorkletProcessor {
 
       // Pink (Paul Kellet) — only compute if needed by the active color
       let pink = 0;
-      if (this.color === 'pink' || this.color === 'custom') {
+      if (this.color === 'pink' || this.color === 'custom' || this.rain > 0 || this.mix === 'rain') {
         this.b0 = 0.99886 * this.b0 + white * 0.0555179;
         this.b1 = 0.99332 * this.b1 + white * 0.0750759;
         this.b2 = 0.96900 * this.b2 + white * 0.1538520;
@@ -107,7 +120,7 @@ class NoiseProcessor extends AudioWorkletProcessor {
 
       // Brown noise
       let brown = 0;
-      if (this.color === 'brown' || this.color === 'custom') {
+      if (this.color === 'brown' || this.color === 'custom' || this.fire > 0 || this.mix === 'fire') {
         brown = (this.lastBrown + 0.02 * white) / 1.02;
         this.lastBrown = brown;
         brown *= 3.5;
@@ -122,7 +135,22 @@ class NoiseProcessor extends AudioWorkletProcessor {
       }
 
       const g = gainArr.length > 1 ? gainArr[i] : gainArr[0];
-      const out = sample * g;
+      let out = sample * g;
+      // Reuse the two coloured beds. Smooth all transitions on the audio clock.
+      if (this.purring || this.purrGain > 0) {
+        this.purrGain += (Number(this.purring) - this.purrGain) * this.mixStep;
+        this.rain += (Number(this.mix === 'rain') - this.rain) * this.mixStep;
+        this.fire += (Number(this.mix === 'fire') - this.fire) * this.mixStep;
+        if (this.fire > 0.001 && Math.random() < 4 / sampleRate) this.crackle = Math.random();
+        this.crackle *= 1 - 240 / sampleRate;
+        const room = this.rain * (0.072 * pink + 0.012 * white) +
+          this.fire * (0.10 * brown + 0.12 * white * this.crackle);
+        out += this.purrGain * (this.cat.next() + room - out);
+        if (!this.purring && this.purrGain < 0.0001) {
+          this.purrGain = this.fire = this.rain = 0;
+          this.mix = 'quiet';
+        }
+      }
       for (let ch = 0; ch < channelCount; ch++) {
         output[ch][i] = out;
       }
